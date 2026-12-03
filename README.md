@@ -1,32 +1,26 @@
-# React + TypeScript + Vite
+# Pulso Gym Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Interfaz web para consultar y crear clases y entrenadores. Está construida con React, TypeScript y Vite, y consume la API de `gym-api`.
 
-Currently, two official plugins are available:
+## Desarrollo
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Inicia `gym-api` y configura allí `DATABASE_URL`. La API escucha en `http://localhost:3000` por defecto.
+2. Instala dependencias e inicia esta aplicación:
 
-## React Compiler
+   ```sh
+   npm install
+   npm run dev
+   ```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+La URL de la API se puede cambiar con `VITE_API_URL`; por defecto es `http://localhost:3000`.
 
-## Expanding the Oxlint configuration
+## Rutas
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+- `/` redirige a `/classes`.
+- `/classes` muestra clases, su cupo y entrenador, con búsqueda por nombre y contador singular/plural.
+- `/classes/new` permite crear una clase y asignarle un entrenador.
+- `/trainers` muestra los entrenadores registrados.
+- `/trainers/new` permite registrar un entrenador.
+- Cualquier otra ruta muestra la página 404.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Para validar el proyecto, ejecuta `npm run build` y `npm run lint`.
