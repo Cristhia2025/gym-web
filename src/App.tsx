@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import './App.css'
 
 type Trainer = {
@@ -217,28 +218,35 @@ function ClassesPage() {
 
 function ClassFormPage() {
   const trainers = useResource<Trainer[]>('/trainers')
+  const navigate = useNavigate()
+  const [name, setName] = useState('')
+  const [capacity, setCapacity] = useState('')
+  const [trainerId, setTrainerId] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setError('')
-    setSaving(true)
-    const formData = new FormData(event.currentTarget)
+  async function saveClass() {
     try {
       await request<GymClass>('/classes', {
         method: 'POST',
         body: JSON.stringify({
-          name: String(formData.get('name')).trim(),
-          capacity: Number(formData.get('capacity')),
-          trainerId: Number(formData.get('trainerId')),
+          name: name.trim(),
+          capacity: Number(capacity),
+          trainerId: Number(trainerId),
         }),
       })
-      window.location.assign('/classes')
+      navigate('/classes')
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'No se pudo crear la clase.')
       setSaving(false)
     }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError('')
+    setSaving(true)
+    void saveClass()
   }
 
   return (
@@ -253,11 +261,28 @@ function ClassFormPage() {
         <form className="form-card" onSubmit={handleSubmit}>
           <label className="field">
             <span>Nombre de la clase</span>
-            <input name="name" type="text" placeholder="Ej. Yoga al amanecer" required maxLength={100} />
+            <input
+              name="name"
+              type="text"
+              placeholder="Ej. Yoga al amanecer"
+              required
+              maxLength={100}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
           </label>
           <label className="field">
             <span>Cupo máximo</span>
-            <input name="capacity" type="number" placeholder="15" required min={1} max={30} />
+            <input
+              name="capacity"
+              type="number"
+              placeholder="15"
+              required
+              min={1}
+              max={30}
+              value={capacity}
+              onChange={(event) => setCapacity(event.target.value)}
+            />
             <small>El cupo debe estar entre 1 y 30 personas.</small>
           </label>
           <label className="field">
@@ -265,7 +290,12 @@ function ClassFormPage() {
             {trainers.status === 'loading' && <select disabled><option>Cargando entrenadores...</option></select>}
             {trainers.status === 'error' && <MessagePanel error>{trainers.message}</MessagePanel>}
             {trainers.status === 'success' && (
-              <select name="trainerId" required defaultValue="">
+              <select
+                name="trainerId"
+                required
+                value={trainerId}
+                onChange={(event) => setTrainerId(event.target.value)}
+              >
                 <option value="" disabled>Selecciona un entrenador</option>
                 {trainers.data.map((trainer) => (
                   <option value={trainer.trainerId} key={trainer.trainerId}>{trainer.name}</option>
@@ -335,28 +365,35 @@ function TrainersPage() {
 }
 
 function TrainerFormPage() {
+  const navigate = useNavigate()
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [specialty, setSpecialty] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setError('')
-    setSaving(true)
-    const formData = new FormData(event.currentTarget)
+  async function saveTrainer() {
     try {
       await request<Trainer>('/trainers', {
         method: 'POST',
         body: JSON.stringify({
-          name: String(formData.get('name')).trim(),
-          email: String(formData.get('email')).trim(),
-          specialty: String(formData.get('specialty')),
+          name: name.trim(),
+          email: email.trim(),
+          specialty,
         }),
       })
-      window.location.assign('/trainers')
+      navigate('/trainers')
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'No se pudo crear el entrenador.')
       setSaving(false)
     }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError('')
+    setSaving(true)
+    void saveTrainer()
   }
 
   return (
@@ -371,16 +408,38 @@ function TrainerFormPage() {
         <form className="form-card" onSubmit={handleSubmit}>
           <label className="field">
             <span>Nombre completo</span>
-            <input name="name" type="text" placeholder="Ej. Alex Rivera" required minLength={3} maxLength={255} />
+            <input
+              name="name"
+              type="text"
+              placeholder="Ej. Alex Rivera"
+              required
+              minLength={3}
+              maxLength={255}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
             <small>Debe tener al menos 3 caracteres.</small>
           </label>
           <label className="field">
             <span>Correo electrónico</span>
-            <input name="email" type="email" placeholder="nombre@pulso.com" required maxLength={255} />
+            <input
+              name="email"
+              type="email"
+              placeholder="nombre@pulso.com"
+              required
+              maxLength={255}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
           </label>
           <label className="field">
             <span>Especialidad</span>
-            <select name="specialty" required defaultValue="">
+            <select
+              name="specialty"
+              required
+              value={specialty}
+              onChange={(event) => setSpecialty(event.target.value)}
+            >
               <option value="" disabled>Selecciona una especialidad</option>
               <option value="yoga">Yoga</option>
               <option value="spinning">Spinning</option>
@@ -414,11 +473,13 @@ function NotFoundPage() {
 }
 
 function App() {
-  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const path = pathname.replace(/\/+$/, '') || '/'
 
   useEffect(() => {
-    if (path === '/') window.location.replace('/classes')
-  }, [path])
+    if (path === '/') navigate('/classes', { replace: true })
+  }, [navigate, path])
 
   if (path === '/') {
     return <MessagePanel>Abriendo las clases...</MessagePanel>
